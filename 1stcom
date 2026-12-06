@@ -1,0 +1,22 @@
+#!/bin/bash
+# verifica_hosts.sh - verifica IP-urile din /etc/hosts folosind nslookup
+
+cat /etc/hosts | while read ip nume rest
+do
+    # sarim peste liniile goale si comentarii
+    case "$ip" in
+        ""|\#*) continue ;;
+    esac
+
+    # sarim peste liniile fara nume
+    [ -z "$nume" ] && continue
+
+    # IP-urile intoarse de nslookup (doar dupa linia "Name:",
+    # ca sa evitam adresa serverului DNS)
+    ip_dns=$(nslookup "$nume" 2>/dev/null | awk '/^Name:/ {f=1} f && /^Address/ {print $2}')
+
+    # daca niciuna dintre adrese nu coincide cu cea din /etc/hosts
+    if ! echo "$ip_dns" | grep -qxF "$ip"; then
+        echo "Bogus IP for $nume in /etc/hosts!"
+    fi
+done
