@@ -1,0 +1,32 @@
+#!/bin/bash
+
+verifica_ip()
+{
+    local ip="$1"
+    local nume="$2"
+    local server = "$3"
+    local ip_dns
+
+    ip_dns=$(nslookup "$nume" "server" 2>/dev/null | awk '/^Name:/ {f=1} f && /^Address/ {print $2}')
+
+    echo "$ip_dns" | grep -qxF "$ip"
+}
+
+SERVER_DNS = "${1:-8.8.8.8}"
+
+cat /etc/hosts | while read ip nume rest
+do
+  
+    case "$ip" in
+        ""|\#*) continue ;;
+    esac
+
+    
+    [ -z "$nume" ] && continue
+
+    
+    if ! verifica_ip "$ip" "$nume" "$SERVER_DNS"
+    then
+        echo "Bogus IP for $nume in /etc/hosts!"
+    fi
+done
