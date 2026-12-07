@@ -30,3 +30,5 @@ do
         echo "Bogus IP for $nume in /etc/hosts!"
     fi
 done
+
+echo "Raluca"
